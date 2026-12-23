@@ -2,7 +2,7 @@
 
 import json
 import socket
-from datetime import datetime
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 VERSION = "1.1.0"
@@ -10,7 +10,7 @@ VERSION = "1.1.0"
 
 def status():
     return {
-        "time": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "server": socket.gethostname(),
         "version": VERSION,
     }
