@@ -10,7 +10,7 @@ VERSION = "1.1.0"
 
 def status():
     return {
-        "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
         "server": socket.gethostname(),
         "version": VERSION,
     }
