@@ -5,9 +5,15 @@ import json
 import socket
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
-VERSION = os.getenv("APP_VERSION", "dev")
+version_file = Path(__file__).with_name("VERSION")
 
+VERSION = (
+    version_file.read_text(encoding="utf-8").strip()
+    if version_file.is_file()
+    else "dev"
+)
 
 def status():
     return {
