@@ -6,7 +6,7 @@ import socket
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.2.0"
+VERSION = os.getenv("APP_VERSION", "dev")
 
 
 def status():

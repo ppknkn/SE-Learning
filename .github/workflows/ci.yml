@@ -25,7 +25,7 @@ jobs:
         run: python -B -m unittest -v test_app
       
       - name: Build Docker image
-        run: docker build -t se-learning:lab .
+        run: docker build --build-arg APP_VERSION=0.0.0-ci -t se-learning:lab .
 
       - name: Compare environments
         run: |
