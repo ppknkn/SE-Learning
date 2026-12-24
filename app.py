@@ -1,5 +1,5 @@
 """HomeOps learning service. Run with: python app.py"""
-
+import os
 import platform
 import json
 import socket
@@ -34,9 +34,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    address = ("0.0.0.0", 8831)
+    address = (os.getenv("BIND_HOST", "127.0.0.1"), 8831)
     with ThreadingHTTPServer(address, Handler) as httpd:
-        print("Open http://0.0.0.0:8831/   Ctrl+C to stop", flush=True)
+        print(f"Listening on {address[0]}:{address[1]}", flush=True)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
