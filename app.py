@@ -15,7 +15,7 @@ def status():
         "server": socket.gethostname(),
         "version": VERSION,
         "os": platform.system(),
-        "python_version": "0.0.0",
+        "python_version": platform.python_version(),
     }
 
 
