@@ -50,3 +50,26 @@ jobs:
         run: |
           docker logs se-web || true
           docker rm -f se-web
+          
+      - name: Compare Docker storage
+        run: |
+          vol="se-lab-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          dir=$(mktemp -d)
+
+          docker run --rm -v "$vol:/data" -v "$dir:/shared" se-learning:lab sh -ec '
+            echo 42 > /app/count
+            echo 42 > /data/count
+            echo 42 > /shared/count
+            echo "Container A wrote three files"
+          '
+
+          docker run --rm -v "$vol:/data" -v "$dir:/shared" se-learning:lab sh -ec '
+            test ! -e /app/count
+            test "$(cat /data/count)" = 42
+            test "$(cat /shared/count)" = 42
+            echo "Container B: app missing, data and shared survived"
+          '
+
+          test "$(cat "$dir/count")" = 42
+          echo "Runner can read the bind mount too"
+          docker volume rm "$vol"
