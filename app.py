@@ -1,5 +1,6 @@
 """HomeOps learning service. Run with: python app.py"""
 
+import platform
 import json
 import socket
 from datetime import datetime, timezone
@@ -13,6 +14,7 @@ def status():
         "time": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
         "server": socket.gethostname(),
         "version": VERSION,
+        "os": platform.system(),
     }
 
 
