@@ -34,3 +34,19 @@ jobs:
 
       - name: Run tests in Docker
         run: docker run --rm se-learning:lab python -B -m unittest -v test_app
+
+      - name: Start the web container
+        id: web
+        run: docker run -d --name se-web -p 127.0.0.1:18831:8831 se-learning:lab
+
+      - name: HTTP inside the container
+        run: docker exec -i se-web python - 8831 < check_http.py
+
+      - name: HTTP from the runner
+        run: python -B check_http.py 18831
+
+      - name: Show logs and remove the web container
+        if: always() && steps.web.outcome == 'success'
+        run: |
+          docker logs se-web || true
+          docker rm -f se-web
