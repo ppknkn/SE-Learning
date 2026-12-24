@@ -73,3 +73,16 @@ jobs:
           test "$(cat "$dir/count")" = 42
           echo "Runner can read the bind mount too"
           docker volume rm "$vol"
+          
+      - name: Verify build version cannot be overridden by environment
+        run: |
+          docker run --rm \
+            -e APP_VERSION=9.9.9 \
+            se-learning:lab \
+            python -c "
+          from app import status
+          version = status()['version']
+          print('Actual version:', version)
+          if version != '0.0.0-ci':
+              raise SystemExit('Incorrect build version')
+          "
