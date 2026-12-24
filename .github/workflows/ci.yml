@@ -23,3 +23,66 @@ jobs:
 
       - name: Run unit tests
         run: python -B -m unittest -v test_app
+      
+      - name: Build Docker image
+        run: docker build --build-arg APP_VERSION=0.0.0-ci -t se-learning:lab .
+
+      - name: Compare environments
+        run: |
+          python -c "from app import status; print(status())"
+          docker run --rm se-learning:lab python -c "from app import status; print(status())"
+
+      - name: Run tests in Docker
+        run: docker run --rm se-learning:lab python -B -m unittest -v test_app
+
+      - name: Start the web container
+        id: web
+        run: docker run -d --name se-web -p 127.0.0.1:18831:8831 se-learning:lab
+
+      - name: HTTP inside the container
+        run: docker exec -i se-web python - 8831 < check_http.py
+
+      - name: HTTP from the runner
+        run: python -B check_http.py 18831
+
+      - name: Show logs and remove the web container
+        if: always() && steps.web.outcome == 'success'
+        run: |
+          docker logs se-web || true
+          docker rm -f se-web
+          
+      - name: Compare Docker storage
+        run: |
+          vol="se-lab-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          dir=$(mktemp -d)
+
+          docker run --rm -v "$vol:/data" -v "$dir:/shared" se-learning:lab sh -ec '
+            echo 42 > /app/count
+            echo 42 > /data/count
+            echo 42 > /shared/count
+            echo "Container A wrote three files"
+          '
+
+          docker run --rm -v "$vol:/data" -v "$dir:/shared" se-learning:lab sh -ec '
+            test ! -e /app/count
+            test "$(cat /data/count)" = 42
+            test "$(cat /shared/count)" = 42
+            echo "Container B: app missing, data and shared survived"
+          '
+
+          test "$(cat "$dir/count")" = 42
+          echo "Runner can read the bind mount too"
+          docker volume rm "$vol"
+          
+      - name: Verify build version cannot be overridden by environment
+        run: |
+          docker run --rm \
+            -e APP_VERSION=9.9.9 \
+            se-learning:lab \
+            python -c "
+          from app import status
+          version = status()['version']
+          print('Actual version:', version)
+          if version != '0.0.0-ci':
+              raise SystemExit('Incorrect build version')
+          "

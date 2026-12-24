@@ -1,13 +1,19 @@
 """HomeOps learning service. Run with: python app.py"""
-
+import os
 import platform
 import json
 import socket
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
-VERSION = "1.2.0"
+version_file = Path(__file__).with_name("VERSION")
 
+VERSION = (
+    version_file.read_text(encoding="utf-8").strip()
+    if version_file.is_file()
+    else "dev"
+)
 
 def status():
     return {
@@ -34,9 +40,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    address = ("127.0.0.1", 8831)
+    address = (os.getenv("BIND_HOST", "127.0.0.1"), 8831)
     with ThreadingHTTPServer(address, Handler) as httpd:
-        print("Open http://127.0.0.1:8831/   Ctrl+C to stop", flush=True)
+        print(f"Listening on {address[0]}:{address[1]}", flush=True)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
