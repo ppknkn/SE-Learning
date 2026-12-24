@@ -36,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     address = ("127.0.0.1", 8831)
     with ThreadingHTTPServer(address, Handler) as httpd:
-        print("Open http://127.0.0.1:8831/   Ctrl+C to stop", flush=True)
+        print("Open http://0.0.0.0:8831/   Ctrl+C to stop", flush=True)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
